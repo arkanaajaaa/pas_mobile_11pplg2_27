@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
-import 'package:pas_mobile_11pplg2_27/controllers/HomeController.dart';
 import 'package:pas_mobile_11pplg2_27/controllers/TvshowController.dart';
 import 'package:pas_mobile_11pplg2_27/models/tvshowModel.dart';
 
@@ -21,36 +19,77 @@ class ProductCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Image
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              // child: Image.network(product.image, fit: BoxFit.contain),
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+              child: product.image != null
+                  ? Image.network(
+                      product.image!.medium,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          color: Colors.grey[300],
+                          child: const Icon(Icons.tv, size: 50, color: Colors.grey),
+                        );
+                      },
+                      loadingBuilder: (context, child, loadingProgress) {
+                        if (loadingProgress == null) return child;
+                        return Center(
+                          child: CircularProgressIndicator(
+                            value: loadingProgress.expectedTotalBytes != null
+                                ? loadingProgress.cumulativeBytesLoaded /
+                                    loadingProgress.expectedTotalBytes!
+                                : null,
+                          ),
+                        );
+                      },
+                    )
+                  : Container(
+                      color: Colors.grey[300],
+                      child: const Icon(Icons.tv, size: 50, color: Colors.grey),
+                    ),
             ),
           ),
 
           // Title
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            child: Text(
-              product.name,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w600),
+            padding: const EdgeInsets.all(8.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  product.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                // Rating
+                Row(
+                  children: [
+                    const Icon(Icons.star, color: Colors.amber, size: 16),
+                    const SizedBox(width: 4),
+                    Text(
+                      product.rating.average?.toString() ?? 'N/A',
+                      style: TextStyle(
+                        color: Colors.grey[600],
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
-
-          // // Price
-          // Padding(
-          //   padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4),
-          //   child: Text(
-          //     '\$${product.price.toStringAsFixed(2)}',
-          //     style: const TextStyle(color: Colors.green),
-          //   ),
-          // ),
 
           // Bottom Buttons
           ButtonBar(
             alignment: MainAxisAlignment.spaceBetween,
+            buttonPadding: EdgeInsets.zero,
             children: [
               // Favorite button
               Obx(() {
@@ -68,6 +107,7 @@ class ProductCard extends StatelessWidget {
                           ? 'Removed from favorites'
                           : 'Saved to favorites',
                       snackPosition: SnackPosition.BOTTOM,
+                      duration: const Duration(seconds: 2),
                     );
                   },
                 );

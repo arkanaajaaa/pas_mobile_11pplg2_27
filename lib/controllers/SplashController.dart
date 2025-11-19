@@ -1,12 +1,9 @@
 import 'package:get/get.dart';
-import 'package:pas_mobile_11pplg2_27/controllers/LoginApiController.dart';
 import 'package:pas_mobile_11pplg2_27/routes/routes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class Splashcontroller extends GetxController{
-  final LoginApiController loginController = Get.find<LoginApiController>();
-
-@override
+class Splashcontroller extends GetxController {
+  @override
   void onReady() {
     super.onReady();
     checkLogin();
@@ -14,7 +11,11 @@ class Splashcontroller extends GetxController{
 
   Future<void> checkLogin() async {
     print("SplashController: checkLogin running");
+    
     try {
+      // Tunggu 2 detik untuk splash screen
+      await Future.delayed(const Duration(seconds: 2));
+      
       final prefs = await SharedPreferences.getInstance();
       final isLoggedIn = prefs.getBool("isLoggedIn") ?? false;
       final loginType = prefs.getString("loginType") ?? "";
@@ -22,19 +23,17 @@ class Splashcontroller extends GetxController{
 
       print("isLoggedIn: $isLoggedIn, loginType: $loginType, token: $token");
 
-      await Future.delayed(const Duration(seconds: 2));
-
-      if (!isLoggedIn || loginType != "api" || token.isEmpty) {
-        print("Navigating to LOGIN");
+      // Jika sudah login dan token valid
+      if (isLoggedIn && loginType == "api" && token.isNotEmpty) {
+        print("Login valid, navigating to MAIN");
+        Get.offAllNamed(AppRoutes.main);
+      } else {
+        print("Not logged in, navigating to LOGIN");
         Get.offAllNamed(AppRoutes.login);
-        return;
       }
-
-      print("Login valid, load user data");
-      await loginController.loadUserDataFromPrefs();
-      Get.offAllNamed(AppRoutes.main);
     } catch (e) {
-      print("Error Splashscreen: $e");
+      print("Error in SplashController: $e");
+      // Jika error, arahkan ke login
       Get.offAllNamed(AppRoutes.login);
     }
   }

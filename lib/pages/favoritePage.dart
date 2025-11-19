@@ -11,19 +11,43 @@ class FavoritesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('')),
-
       body: Obx(() {
         final favs = c.favoriteProducts;
 
         if (favs.isEmpty) {
-          return const Center(child: Text('No favorites yet'));
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.favorite_border,
+                  size: 64,
+                  color: Colors.grey[400],
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'No favorites yet',
+                  style: TextStyle(
+                    fontSize: 18,
+                    color: Colors.grey[600],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Add TV shows to your favorites\nto see them here',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.grey[500],
+                  ),
+                ),
+              ],
+            ),
+          );
         }
 
-        return ListView.separated(
+        return ListView.builder(
           padding: const EdgeInsets.all(8),
           itemCount: favs.length,
-          separatorBuilder: (_, __) => const Divider(),
           itemBuilder: (_, i) {
             return FavoriteItemCard(product: favs[i]);
           },

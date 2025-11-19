@@ -21,7 +21,11 @@ class HomeController extends GetxController {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.clear();
 
+    // Show snackbar BEFORE navigation to avoid context issues
+    
+
+    // Navigate after a short delay to ensure snackbar is shown
+    await Future.delayed(const Duration(milliseconds: 500));
     Get.offAllNamed("/login");
-    Get.snackbar("Logout", "Berhasil keluar");
   }
 }

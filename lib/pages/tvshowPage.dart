@@ -4,13 +4,6 @@ import 'package:pas_mobile_11pplg2_27/components/productdetail.dart';
 import 'package:pas_mobile_11pplg2_27/components/showcard.dart';
 import 'package:pas_mobile_11pplg2_27/controllers/TvshowController.dart';
 import 'package:pas_mobile_11pplg2_27/models/tvshowModel.dart';
-import 'package:pas_mobile_11pplg2_27/pages/favoritePage.dart';
-// import '../controllers/store_controller.dart';
-// import '../model/store_model.dart';
-// import '../componets/product_card.dart';
-// import '../componets/product_detail_dialog.dart';
-// import 'favorite_page.dart';
-// import 'profile_page.dart';
 
 class ProductListPage extends StatelessWidget {
   ProductListPage({super.key});
@@ -20,54 +13,64 @@ class ProductListPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Products'),
-        actions: [
-          IconButton(
-            tooltip: 'Favorites',
-            icon: const Icon(Icons.favorite),
-            onPressed: () => Get.to(() => FavoritesPage()),
-          ),
-          IconButton(
-            tooltip: 'Profile',
-            icon: const Icon(Icons.person),
-            onPressed: () => Get.to(() => FavoritesPage()),
-          ),
-        ],
-      ),
-
       body: Obx(() {
         if (c.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
         }
 
         if (c.error.isNotEmpty) {
-          return Center(child: Text(c.error.value));
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.error_outline, size: 48, color: Colors.red),
+                const SizedBox(height: 16),
+                Text(c.error.value),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () => c.fetchProducts(),
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          );
         }
 
         final products = c.products;
 
         if (products.isEmpty) {
-          return const Center(child: Text('No products'));
+          return const Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.tv_off, size: 48, color: Colors.grey),
+                SizedBox(height: 16),
+                Text('No TV shows available'),
+              ],
+            ),
+          );
         }
 
-        return Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: GridView.builder(
-            itemCount: products.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              childAspectRatio: 0.66,
-              crossAxisSpacing: 8,
-              mainAxisSpacing: 8,
+        return RefreshIndicator(
+          onRefresh: () => c.fetchProducts(),
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: GridView.builder(
+              itemCount: products.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                childAspectRatio: 0.65,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+              ),
+              itemBuilder: (_, i) {
+                final TvshowModel p = products[i];
+                return ProductCard(
+                  product: p,
+                  onDetail: () => showProductDetailDialog(context, p),
+                );
+              },
             ),
-            itemBuilder: (_, i) {
-              final TvshowModel p = products[i];
-              return ProductCard(
-                product: p,
-                onDetail: () => showProductDetailDialog(context, p),
-              );
-            },
           ),
         );
       }),
